@@ -2,6 +2,13 @@
 
 A React and TypeScript workspace for tracking tasks, organizing teams, and seeing how projects are progressing. It showcases how **Redux Toolkit, RTK Query, and IndexedDB** work together when a single change affects several related records.
 
+## Demo sign-in
+
+- **Username** `admin`
+- **Password** `admin`
+
+The demo account gives you full access to the browser-based workspace, including Activity and delete actions.
+
 ## What you can do
 
 - **Run a project board** with drag-and-drop between To Do, In Progress, In Review, and Done. Switch between Board, List, and Analytics for the same project.
@@ -19,11 +26,11 @@ npm ci
 npm run dev
 ```
 
-Open the URL Vite prints. The workspace redirects to `/login` until you sign in. A fresh browser database is seeded with demo records.
+Open the URL Vite prints and sign in with the [demo account](#demo-sign-in). A fresh browser database is seeded with demo records.
 
-### Connect a sign-in API
+### Sign in through an API
 
-If you have the companion NestJS app, configure its starter account and run it on port 3000. In development, Vite forwards `/api` requests to that port.
+To sign in with server credentials, configure the companion NestJS app’s starter account and run it on port 3000. In development, Vite forwards `/api` requests to that port.
 
 You can also point the frontend at any API that implements this contract. The sign-in request sends `{"identifier":"…","password":"…"}` as JSON to `POST /auth/login` under the API base URL. A successful response contains `{"accessToken":"…"}`. The client stores that token in localStorage and adds it to authenticated HTTP requests as a bearer token.
 
@@ -34,7 +41,7 @@ Set either option in `.env.local` as needed, then restart Vite.
 | `VITE_API_BASE_URL` | `/api` | Base URL for the sign-in API and authenticated HTTP requests |
 | `VITE_DEMO_USER_TYPE` | `user` | Set to `admin` to preview Activity and delete actions. This browser-side demo role is independent of the authenticated account. |
 
-Workspace data and activity history live in IndexedDB and stay in the current browser profile. Sign-in uses the API.
+Workspace data and activity history live in IndexedDB and stay in the current browser profile. The demo admin signs in locally and has no API bearer token.
 
 ## How state flows
 

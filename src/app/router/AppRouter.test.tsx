@@ -3,7 +3,7 @@ import { Provider } from 'react-redux'
 import { MemoryRouter, type NavigateProps } from 'react-router'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { SettingsContext } from '@/app/providers/settings'
-import { saveAccessToken } from '@/app/session/accessToken'
+import { saveAccessToken, saveDemoAdminSession } from '@/app/session/session'
 import { createAppStore } from '@/app/store'
 import AppRouter from './AppRouter'
 
@@ -41,7 +41,7 @@ function renderRoute(path: string) {
   )
 }
 
-test('every workspace route redirects to login without mounting the workspace when the token is missing', () => {
+test('every workspace route redirects to login without mounting the workspace when the session is missing', () => {
   for (const route of ['/', '/about', '/settings', '/users', '/projects', '/projects/example', '/board', '/teams', '/unknown']) {
     expect(renderRoute(route), route).toBe('<span data-redirect="/login" data-replace="true"></span>')
   }
@@ -53,6 +53,13 @@ test('login is public and the workspace opens when an access token is present', 
   expect(login).not.toContain('Main navigation')
 
   saveAccessToken('demo.access.token')
+  const workspace = renderRoute('/settings')
+  expect(workspace).toContain('Main navigation')
+  expect(workspace).toContain('Desktop sidebar default')
+})
+
+test('a saved demo admin session opens protected routes', () => {
+  saveDemoAdminSession()
   const workspace = renderRoute('/settings')
   expect(workspace).toContain('Main navigation')
   expect(workspace).toContain('Desktop sidebar default')

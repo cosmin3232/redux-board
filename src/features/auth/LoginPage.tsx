@@ -77,6 +77,9 @@ export function LoginPage() {
               {isSubmitting ? 'Signing in…' : 'Sign in'}
             </Button>
             {errors.root?.server && <p role="alert" className="text-center text-sm text-bug">{errors.root.server.message}</p>}
+            <p className="text-center text-sm text-muted-foreground">
+              For the demo, enter <code>admin</code> in both fields.
+            </p>
           </form>
         </CardContent>
       </Card>

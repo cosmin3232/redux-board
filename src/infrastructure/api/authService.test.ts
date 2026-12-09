@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { readAccessToken, saveAccessToken } from '@/app/session/accessToken'
+import { isCurrentUserAdmin } from '@/app/session/currentUser'
+import { readAccessToken, saveAccessToken } from '@/app/session/session'
 import { createAppStore } from '@/app/store'
 import { apiFetch } from './apiClient'
 import { signIn } from './authService'
@@ -56,9 +57,28 @@ test('sign-in stores the returned token and subsequent RTK Query requests send i
   }
 })
 
+test('the demo admin signs in locally and never supplies an API bearer token', async () => {
+  vi.stubEnv('VITE_DEMO_USER_TYPE', undefined)
+  saveAccessToken('previous.access.token')
+
+  await signIn({ identifier: 'admin', password: 'admin' })
+  expect(isCurrentUserAdmin()).toBe(true)
+  expect(readAccessToken()).toBeNull()
+  expect(fetchMock).not.toHaveBeenCalled()
+
+  fetchMock.mockResolvedValueOnce(Response.json({ ok: true }))
+  await apiFetch('/protected')
+  expect(fetchMock.mock.calls[0][0].headers.has('Authorization')).toBe(false)
+
+  fetchMock.mockResolvedValueOnce(Response.json({ accessToken: 'new.access.token' }))
+  await signIn(credentials)
+  expect(isCurrentUserAdmin()).toBe(false)
+  expect(readAccessToken()).toBe('new.access.token')
+})
+
 test('failed or malformed sign-in responses leave localStorage unchanged', async () => {
   fetchMock.mockResolvedValueOnce(Response.json({ message: 'Unauthorized' }, { status: 401 }))
-  await expect(signIn(credentials)).rejects.toThrow('Incorrect username or password.')
+  await expect(signIn({ identifier: 'admin', password: 'incorrect' })).rejects.toThrow('Incorrect username or password.')
   expect(readAccessToken()).toBeNull()
 
   fetchMock.mockResolvedValueOnce(Response.json({ accessToken: '' }))

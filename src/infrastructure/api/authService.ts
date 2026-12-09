@@ -1,12 +1,17 @@
 import { z } from 'zod'
-import { saveAccessToken } from '@/app/session/accessToken'
+import { saveAccessToken, saveDemoAdminSession } from '@/app/session/session'
 import { apiFetch } from './apiClient'
 
 const signInResponseSchema = z.object({
   accessToken: z.string().regex(/^[A-Za-z0-9._~+/-]+=*$/),
 })
 
-export async function signIn(credentials: { identifier: string; password: string }) {
+interface Credentials {
+  identifier: string
+  password: string
+}
+
+async function requestAccessToken(credentials: Credentials) {
   let response: Response
   try {
     response = await apiFetch('/auth/login', {
@@ -25,9 +30,15 @@ export async function signIn(credentials: { identifier: string; password: string
   const data: unknown = await response.json().catch(() => undefined)
   const result = signInResponseSchema.safeParse(data)
   if (!result.success) throw new Error('The sign-in server returned an invalid access token.')
+  return result.data.accessToken
+}
 
+export async function signIn(credentials: Credentials) {
+  const isDemoAdmin = credentials.identifier === 'admin' && credentials.password === 'admin'
+  const token = isDemoAdmin ? null : await requestAccessToken(credentials)
   try {
-    saveAccessToken(result.data.accessToken)
+    if (token === null) saveDemoAdminSession()
+    else saveAccessToken(token)
   } catch {
     throw new Error('Could not save your session. Check whether your browser allows local storage.')
   }

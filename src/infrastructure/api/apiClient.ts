@@ -1,5 +1,5 @@
 import { fetchBaseQuery, type BaseQueryFn, type FetchArgs } from '@reduxjs/toolkit/query'
-import { readAccessToken } from '@/app/session/accessToken'
+import { readAccessToken } from '@/app/session/session'
 
 function resolveApiUrl(path: string) {
   const configuredUrl = import.meta.env.VITE_API_BASE_URL?.trim() || '/api'

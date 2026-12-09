@@ -4,9 +4,9 @@ import { useFetchAllProjectsQuery } from '@/features/projects/state/projects.api
 import { selectProjectById } from '@/features/projects/state/projects.selectors'
 import { OverviewPage } from '@/features/overview/OverviewPage'
 import { Link, Navigate, Outlet, Route, Routes, useMatch, useOutlet, useOutletContext, useParams } from 'react-router'
-import { useState, useSyncExternalStore } from 'react'
+import { Fragment, useState, useSyncExternalStore } from 'react'
 import { useAppSettings, type AppSettings } from '@/app/providers/settings'
-import { readAccessToken } from '@/app/session/accessToken'
+import { readSessionKind } from '@/app/session/session'
 import { SidebarProvider, SidebarTrigger } from '@/shared/components/ui/sidebar'
 import { AppSidebar } from '@/shared/components/Sidebar'
 import { LoginPage } from '@/features/auth/LoginPage'
@@ -91,18 +91,18 @@ function subscribeToStorage(onChange: () => void) {
   return () => window.removeEventListener('storage', onChange)
 }
 
-function RequireAccessToken() {
+function RequireSession() {
   const outlet = useOutlet()
-  const token = useSyncExternalStore(subscribeToStorage, readAccessToken, readAccessToken)
+  const session = useSyncExternalStore(subscribeToStorage, readSessionKind, readSessionKind)
 
-  return token?.trim() ? outlet : <Navigate to="/login" replace />
+  return session ? <Fragment key={session}>{outlet}</Fragment> : <Navigate to="/login" replace />
 }
 
 export default function AppRouter() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
-      <Route element={<RequireAccessToken />}>
+      <Route element={<RequireSession />}>
         <Route element={<WorkspaceLayout />}>
           <Route index element={<OverviewRoute />} />
           <Route path="/board" element={<Navigate to="/projects" replace />} />
