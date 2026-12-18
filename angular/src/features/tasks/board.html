@@ -1,0 +1,37 @@
+@if (project(); as project) {
+  <header class="heading"><div><a routerLink="/projects">Projects</a><h1>{{project.name}}</h1>@if (members()) { <small>{{members()}}</small> }</div>
+    <button mat-flat-button (click)="selection.set('new')">Add task</button></header>
+  <div class="board-layout" [class.editing]="selection() === 'new' || selected().length">
+    <mat-tab-group [preserveContent]="true" (selectedTabChange)="selection.set(null)">
+      <mat-tab label="Board"><div class="columns" cdkDropListGroup>
+        @for (column of columns(); track column.status) {
+          <section class="column" cdkDropList [cdkDropListData]="column.status" [cdkDropListSortingDisabled]="true" (cdkDropListDropped)="drop($event)">
+            <h2><i [attr.data-status]="column.status"></i>{{names[column.status]}} <small>{{column.tasks.length}}</small></h2>
+            @for (t of column.tasks; track t.id) { <article class="task-card" cdkDrag [cdkDragData]="t">
+              <div class="row"><small>{{t.id}}</small><button mat-button [attr.aria-label]="'Actions for '+t.id" [matMenuTriggerFor]="actions">•••</button></div>
+              <button class="task-link" (click)="selection.set(t.id)">{{t.title}}</button>
+              <div class="tags"><span>{{t.priority}}</span>@if (t.label) { <span>{{t.label}}</span> }@for (tag of t.tags; track $index) { <span>{{tag}}</span> }</div>
+              @if (usersById().get(t.taskOwner ?? ''); as owner) {
+                <small class="assignee">@if (owner.imgSrc) { <img [src]="owner.imgSrc" alt=""> }{{owner.name}}</small>
+              } @else { <small>Unassigned</small> }
+              <mat-menu #actions="matMenu"><button mat-menu-item (click)="copy(t)">Copy task</button>
+                <button mat-menu-item [matMenuTriggerFor]="destinations" [disabled]="ui.data().projects.length < 2">Move to project</button>
+                @if (admin) { <button mat-menu-item (click)="ui.remove('task',t.id,t.title)">Delete task</button> }
+              </mat-menu><mat-menu #destinations="matMenu">@for (p of ui.data().projects; track p.id) { @if (p.id !== project.id) { <button mat-menu-item (click)="move(t,p.id)">{{p.name}}</button> } }</mat-menu>
+            </article> } @empty { <p class="muted">No tasks</p> }
+          </section>
+        }
+      </div></mat-tab>
+      <mat-tab label="List"><section class="panel tab-content">@for (t of tasks(); track t.id) {
+        <div class="list-row"><button class="task-link" (click)="selection.set(t.id)"><small>{{t.id}}</small>{{t.title}}</button><span>{{names[t.statusId]}}</span></div>
+      } @empty { <p>No tasks yet.</p> }</section></mat-tab>
+      <mat-tab label="Analytics"><div class="tab-content metrics">@for (m of counts(); track m.label) { <article class="panel metric"><span>{{m.label}}</span><strong>{{m.value}}</strong></article> }</div>
+        <section class="panel"><h2>Task distribution</h2>@for (c of columns(); track c.status) { <div class="progress-row">
+          <div class="row"><span>{{names[c.status]}}</span><strong>{{c.tasks.length}}</strong></div>
+          <mat-progress-bar [attr.aria-label]="names[c.status]" [value]="tasks().length ? 100*c.tasks.length/tasks().length : 0" />
+        </div> }</section></mat-tab>
+    </mat-tab-group>
+    @if (selection() === 'new') { <app-task-editor [projectId]="project.id" (closed)="selection.set(null)" /> }
+    @for (t of selected(); track t.id) { <app-task-editor [projectId]="project.id" [task]="t" (selectTask)="selection.set($event)" (closed)="selection.set(null)" /> }
+  </div>
+} @else { <h1>Project not found</h1><a routerLink="/projects">Back to projects</a> }

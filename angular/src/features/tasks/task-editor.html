@@ -1,0 +1,22 @@
+<aside class="panel task-editor" aria-label="Task details">
+  <header class="row"><h2>{{task()?.id ?? 'Add task'}}</h2><button mat-button aria-label="Close task details" (click)="closed.emit()">Close</button></header>
+  <form [formGroup]="form" (ngSubmit)="save()" class="stack">
+    <mat-form-field><mat-label>Title</mat-label><input matInput formControlName="title"><mat-error>Enter a title.</mat-error></mat-form-field>
+    <mat-form-field><mat-label>Description</mat-label><textarea matInput rows="3" formControlName="description"></textarea></mat-form-field>
+    <div class="form-grid">
+      <mat-form-field><mat-label>Status</mat-label><mat-select formControlName="statusId">@for (s of statuses; track s) { <mat-option [value]="s">{{names[s]}}</mat-option> }</mat-select></mat-form-field>
+      <mat-form-field><mat-label>Priority</mat-label><mat-select formControlName="priority">@for (p of ['low','medium','high']; track p) { <mat-option [value]="p">{{p}}</mat-option> }</mat-select></mat-form-field>
+      <mat-form-field><mat-label>Card type</mat-label><mat-select formControlName="label"><mat-option value="">No type</mat-option>@for (t of types; track t) { <mat-option [value]="t">{{t}}</mat-option> }</mat-select></mat-form-field>
+      @if (task()) { <mat-form-field><mat-label>Creation date</mat-label><input matInput type="date" formControlName="created"></mat-form-field> }
+      <mat-form-field><mat-label>Assignee</mat-label><mat-select formControlName="taskOwner"><mat-option value="">Unassigned</mat-option>@for (u of ui.data().users; track u.id) { <mat-option [value]="u.id">{{u.name}}</mat-option> }</mat-select></mat-form-field>
+      <mat-form-field><mat-label>Team</mat-label><mat-select formControlName="teamId"><mat-option value="">Unassigned</mat-option>@for (t of ui.data().teams; track t.id) { <mat-option [value]="t.id">{{t.name}}</mat-option> }</mat-select></mat-form-field>
+    </div>
+    <mat-chip-set aria-label="Task tags">@for (tag of tags(); track tag) { <mat-chip (removed)="removeTag(tag)">{{tag}}<button type="button" matChipRemove [attr.aria-label]="'Remove '+tag">×</button></mat-chip> }</mat-chip-set>
+    <mat-form-field><mat-label>Add tag</mat-label><input matInput formControlName="tagDraft" (keydown.enter)="$event.preventDefault(); addTag()"><button type="button" mat-button matSuffix (click)="addTag()">Add</button></mat-form-field>
+    <div class="actions">@if (task() && admin) { <button type="button" mat-button class="danger" (click)="remove()">Delete task</button> }
+      <button mat-flat-button [disabled]="pending()">{{task() ? 'Save changes' : 'Create task'}}</button></div>
+  </form>
+  @if (task()) { <h3>Subtasks</h3>@for (child of children(); track child.id) {
+    <button mat-button (click)="selectTask.emit(child.id)">{{child.id}} · {{child.title}}</button>
+  } @empty { <p class="muted">No subtasks yet.</p> } }
+</aside>
